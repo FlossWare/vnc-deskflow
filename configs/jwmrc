@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<!--
+  ~/.jwmrc — minimal jwm config for a VNC desktop viewed on a phone/tablet.
+  Sizes are in points, so they scale with the X server -dpi / Xft.dpi.
+  Replace /etc/system.jwmrc's defaults entirely; add what you need.
+-->
+<JWM>
+
+    <!-- Right-click the desktop for the menu -->
+    <RootMenu onroot="12">
+        <Program label="Terminal">terminator</Program>
+        <Program label="Web Browser">firefox</Program>
+        <Separator/>
+        <Restart label="Restart JWM"/>
+        <Exit label="Exit" confirm="true"/>
+    </RootMenu>
+
+    <!-- Bottom panel, hidden until you push the mouse to the bottom edge.
+         (autohide="bottom" slides it DOWN; "top" would make the top edge
+         trigger it.) -->
+    <Tray x="0" y="-1" autohide="bottom" delay="500">
+        <TrayButton label="JWM">root:1</TrayButton>
+        <Pager labeled="true"/>
+        <TaskList maxwidth="256"/>
+        <Clock format="%l:%M %p"/>
+    </Tray>
+
+    <!-- click-to-focus beats sloppy focus under touch-driven VNC viewers -->
+    <FocusModel>click</FocusModel>
+    <Desktops width="2" height="1">
+        <Background type="solid">#222222</Background>
+    </Desktops>
+
+    <!-- The essentials only; full key/mouse binding reference: jwm(1) -->
+    <Key mask="A" key="Tab">nextstacked</Key>
+    <Key mask="A" key="F4">close</Key>
+    <Key mask="A" key="F1">root:1</Key>
+    <Key mask="A" key="F10">maximize</Key>
+
+</JWM>
