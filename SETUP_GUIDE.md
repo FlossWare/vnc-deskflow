@@ -49,7 +49,8 @@ This starts two TurboVNC sessions, `:3` (TCP 5903) and `:4` (TCP 5904), each
 running jwm. The xstartup also **launches a deskflow client inside each
 desktop**, named `phone` and `tablet`, pointed at `127.0.0.1:24800`.
 
-Verify (process names need root, so plain `-tln` here):
+Verify (`-p` shows process names only for your own processes — Xvnc runs as
+you, so `ss -tlnp` works here too; drop it if in doubt):
 
 ```bash
 ss -tln | grep -E '5903|5904'    # both listening
@@ -90,16 +91,30 @@ section TLS options live in for deskflow 1.27.)
 
 **Trust model first** (see the README's security note): the sessions run with
 `-securitytypes None`, so opening these ports grants every LAN device full
-view *and* control of these desktops. Trusted home network only — or switch
-to `-securitytypes VncAuth` first.
+view *and* control of these desktops. Do it in this order:
+
+1. **If you want a password** (shared/untrusted Wi-Fi): generate
+   `~/.vnc/passwd` with `/opt/TurboVNC/bin/vncpasswd` *as the same user that
+   launches Xvnc*, switch the `-securitytypes None` in
+   `scripts/start-vnc-desktops.sh` to `-securitytypes VncAuth`, restart the
+   desktops, and confirm a viewer connects with the password — **before**
+   opening the ports.
+2. **If you accept the trusted-LAN trade-off** (`None`): confirm the network
+   is yours, then open the ports.
 
 ```bash
 sudo firewall-cmd --permanent --add-port=5903-5904/tcp && sudo firewall-cmd --reload
 ```
 
-Deskflow's port 24800 gets no firewall rule: its clients run on loopback,
-so it should stay unreachable from the network. Open 24800/tcp only if you
-later add deskflow clients on *other* machines.
+Deskflow's port 24800 gets no firewall rule — but be clear about *why*:
+deskflow binds **all interfaces** (`0.0.0.0`) by default, and on Fedora it
+stays unreachable only because firewalld's default-deny has no rule for it.
+That is an implicit dependency on your firewall, not a property of deskflow.
+And since step 3 disabled TLS + fingerprint checks for the loopback clients,
+anything that *can* reach 24800 could join as a screen and inject input with
+no authentication. Verify it stays closed (`ss -tln | grep 24800`), and open
+24800/tcp only if you add deskflow clients on *other* machines — with TLS
+re-enabled first.
 
 ## 5. Connect the devices
 

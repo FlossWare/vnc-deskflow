@@ -15,8 +15,8 @@ crossing, on modern Wayland.
    ┌──────────────────┐                    ┌──────────────────┐
    │  "phone" :3      │                    │  "tablet" :4     │
    │  TurboVNC Xvnc   │                    │  TurboVNC Xvnc   │
-   │  jwm, deskflow   │                    │  jwm, deskflow   │
-   │  CLIENT :5903    │                    │  CLIENT :5904    │
+   │  jwm + deskflow  │                    │  jwm + deskflow  │
+   │  VNC :5903       │                    │  VNC :5904       │
    └────────▲─────────┘                    └────────▲─────────┘
             │ VNC viewer                            │ VNC viewer
    ┌────────┴─────────┐                    ┌────────┴─────────┐
@@ -24,6 +24,10 @@ crossing, on modern Wayland.
    │  (display only)  │                    │  (display only)  │
    └──────────────────┘                    └──────────────────┘
 ```
+
+(Each Xvnc also runs a *deskflow client* from its xstartup, connecting to
+`127.0.0.1:24800` on the laptop — that's what makes the edge crossing work.
+The `:5903`/`:5904` labels above are the VNC server ports.)
 
 The desktops **live on the laptop**. The phone and tablet are dumb displays:
 they run any generic VNC viewer app (no deskflow client, no VNC *server*
@@ -56,6 +60,7 @@ See [SETUP_GUIDE.md](SETUP_GUIDE.md) for the full walk-through. TL;DR:
 
 ```bash
 # 1. VNC desktops (config files from this repo)
+cp configs/xstartup ~/.vnc/xstartup && chmod +x ~/.vnc/xstartup   # required!
 ./scripts/start-vnc-desktops.sh          # starts :3 and :4 with jwm + deskflow clients
 
 # 2. Deskflow server on your main desktop (GUI)
