@@ -26,8 +26,10 @@ crossing, on modern Wayland.
 ```
 
 The desktops **live on the laptop**. The phone and tablet are dumb displays:
-they run any VNC viewer app and just show the screen. Every keystroke and
-mouse movement comes from the laptop, flows through [Deskflow](https://github.com/deskflow/deskflow)
+they run any generic VNC viewer app (no deskflow client, no VNC *server*
+component — nothing special to install on the device) and just show the
+screen. Every keystroke and mouse movement comes from the laptop, flows
+through [Deskflow](https://github.com/deskflow/deskflow)
 (the maintained Synergy/Barrier fork), and is injected into the matching VNC
 desktop. Slide the cursor off the laptop's screen edge and it appears on the
 phone; slide back and you're home.
@@ -63,12 +65,22 @@ deskflow                                 # Configure Server → drag "phone" lef
 #    <laptop-ip>:5903 (phone) and <laptop-ip>:5904 (tablet), fullscreen.
 ```
 
-Open the ports once (they're gated by your firewall so `-securitytypes None`
-stays safe on a LAN):
+Open the ports once — **but read the trust model first**. The start script
+launches the Xvnc sessions with `-securitytypes None` (no VNC password), so
+once the ports are open, **any device that can reach the laptop on the LAN can
+view *and drive* these desktops**, including your keyboard/mouse stream and
+clipboard. That is only acceptable on a trusted home network:
 
 ```bash
 sudo firewall-cmd --permanent --add-port=5903-5904/tcp && sudo firewall-cmd --reload
 ```
+
+On a shared or untrusted network, switch to password auth: start the servers
+with `-securitytypes VncAuth` (after generating `~/.vnc/passwd` with
+`/opt/TurboVNC/bin/vncpasswd`) and enter the same password in each VNC
+viewer. Deskflow's own port 24800 stays closed to the network — its clients
+run on loopback — so it needs no firewall rule unless you later add remote
+deskflow screens.
 
 ## Tuned display parameters
 

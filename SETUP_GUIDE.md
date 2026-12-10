@@ -8,7 +8,12 @@ one-time firewall command.
 
 ```bash
 # TurboVNC (provides Xvnc with the Tight/Extended-Desktop-Size extensions)
-#    Fedora: install from https://turbovnc.org (RPM) — or substitute tigervnc-server
+#    Fedora: install from https://turbovnc.org (RPM).
+#    TigerVNC substitution: possible but NOT equivalent — tigervnc has no
+#    `-xstartup` flag (it reads ~/.vnc/xstartup automatically) and its
+#    geometry/DPI flags differ. These instructions assume TurboVNC; if you
+#    substitute TigerVNC, remove the `-xstartup` argument from
+#    scripts/start-vnc-desktops.sh and expect small divergences.
 # Deskflow — the maintained Synergy/Barrier fork, Wayland-capable
 sudo dnf install deskflow
 # A lightweight window manager for the VNC desktops
@@ -19,9 +24,16 @@ sudo dnf install terminator
 
 ## 1. Install the config files
 
-- `configs/xstartup` → `~/.vnc/xstartup` (make executable)
+- `configs/xstartup` → `~/.vnc/xstartup`
 - `configs/jwmrc` → `~/.jwmrc`
 - `scripts/start-vnc-desktops.sh` → anywhere on your PATH
+
+The executable bit matters — TurboVNC silently skips a non-executable
+xstartup and you get a blank desktop:
+
+```bash
+chmod +x ~/.vnc/xstartup
+```
 
 Adjust the display-number-to-device mapping and geometry/DPI values inside
 `start-vnc-desktops.sh` and `~/.vnc/xstartup` to match your devices (see the
@@ -37,11 +49,12 @@ This starts two TurboVNC sessions, `:3` (TCP 5903) and `:4` (TCP 5904), each
 running jwm. The xstartup also **launches a deskflow client inside each
 desktop**, named `phone` and `tablet`, pointed at `127.0.0.1:24800`.
 
-Verify:
+Verify (process names need root, so plain `-tln` here):
 
 ```bash
-ss -tlnp | grep -E '5903|5904'   # both listening
-tail ~/.vnc/*.log                # no fatal errors
+ss -tln | grep -E '5903|5904'    # both listening
+# for startup errors, read the log path vncserver printed —
+# e.g. ~/.vnc/<hostname>:3.log
 ```
 
 ## 3. Configure the deskflow server (GUI, one time)
@@ -75,9 +88,18 @@ section TLS options live in for deskflow 1.27.)
 
 ## 4. Firewall (one time)
 
+**Trust model first** (see the README's security note): the sessions run with
+`-securitytypes None`, so opening these ports grants every LAN device full
+view *and* control of these desktops. Trusted home network only — or switch
+to `-securitytypes VncAuth` first.
+
 ```bash
 sudo firewall-cmd --permanent --add-port=5903-5904/tcp && sudo firewall-cmd --reload
 ```
+
+Deskflow's port 24800 gets no firewall rule: its clients run on loopback,
+so it should stay unreachable from the network. Open 24800/tcp only if you
+later add deskflow clients on *other* machines.
 
 ## 5. Connect the devices
 
@@ -104,7 +126,8 @@ letterboxing, no scaling blur.
 | Edge crossing switches but nothing moves on the device | deskflow client "detected wayland platform" — the `XDG_SESSION_TYPE=x11` exports are missing from xstartup (gotcha #1 in the README) |
 | Client log: "failed to verify server certificate fingerprint" | Missing `[security]` section in the server's Deskflow.conf (step 3) |
 | App opens on your main desktop instead of the VNC desktop | Wayland-native app ignoring DISPLAY — the env strips in xstartup fix this |
-| vncserver: "display is already managed" / stale lock | `rm /tmp/.XN-lock /tmp/.X11-unix/XN`, or start on a fresh display number |
+| vncserver: "display is already managed" / stale lock | Confirm the session is really dead first (`ps aux | grep Xvnc`), try `/opt/TurboVNC/bin/vncserver -kill :N`; only then remove the leftovers: `rm /tmp/.XN-lock /tmp/.X11-unix/XN` and `~/.vnc/<hostname>:N.pid` if present. Or just start on a fresh display number |
+| VNC window connects but the desktop is blank/gray | xstartup isn't executable (step 1) or crashed — check `~/.vnc/<hostname>:N.log` |
 | Fonts tiny on the phone/tablet | Raise `Xft.dpi` (GTK fonts) and `-dpi` (WM chrome) — see README tuning table |
 | Phone/tablet can't connect at all | Firewall (step 4), or the VNC viewer is pointed at the wrong IP/port |
 
