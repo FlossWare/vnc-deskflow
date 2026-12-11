@@ -56,6 +56,11 @@ directions, shared clipboard, one keyboard.
 
 ## Quick start
 
+> **Also see [CANVAS_TILES.md](CANVAS_TILES.md)** — the experimental mode
+> that stitches multiple devices into *one* sprawling desktop (windows span
+> across monitor, tablet, and phone screens) instead of switching between
+> independent desktops.
+
 See [SETUP_GUIDE.md](SETUP_GUIDE.md) for the full walk-through. TL;DR:
 
 ```bash
