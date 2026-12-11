@@ -22,8 +22,10 @@ export GDK_BACKEND=x11
 # -dpi. Set one value per device based on its panel (see README tuning table).
 # 288 ≈ comfortable on a ~500 PPI phone panel; 230 ≈ ~220 PPI tablet.
 case "$DISPLAY" in
-  *:3) XFT_DPI=288 ;;
-  *:4) XFT_DPI=230 ;;
+  *:3) XFT_DPI=288 ;;   # phone-class panel
+  *:4) XFT_DPI=230 ;;   # tablet-class panel
+  *:8) XFT_DPI=120 ;;   # monitor+tablet canvas (compromise across panels)
+  *:9) XFT_DPI=160 ;;   # J7-pair canvas (2x 720p phone panels)
   *)   XFT_DPI=96  ;;
 esac
 echo "Xft.dpi: $XFT_DPI" | xrdb -merge 2>/dev/null

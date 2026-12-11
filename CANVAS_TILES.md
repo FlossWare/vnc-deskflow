@@ -59,6 +59,32 @@ sudo firewall-cmd --permanent --add-port=5905-5907/tcp --add-port=5911/tcp \
 tile servers run `-nopw` under the same trust model as the rest of this
 rig — trusted LAN only, see the README security note.)
 
+## Field deployment (no router)
+
+The whole rig assumes the devices reach the laptop's LAN IP via a router.
+Somewhere without one (a cabin in the hills, say), the laptop *becomes* the
+network:
+
+```bash
+# Wi-Fi hotspot (devices associate directly; dnsmasq hands out IP addresses)
+nmcli device wifi hotspot ssid "<name>" password "<passphrase>" ifname wlp0s20f3
+ip addr show wlp0s20f3        # the laptop's new AP-side address
+```
+
+Watch for three renormalization effects:
+
+1. **Re-point every viewer** at the laptop's hotspot address (it will no
+   longer be the home-router address). Canvas tiles on loopback and the
+   deskflow loopback clients are unaffected — only device viewers care.
+2. **Firewalld zone**: NetworkManager puts hotspots in a share zone
+   (`nm-shared`), not your home zone — the VNC ports opened per-zone must
+   be re-opened in that zone:
+   `sudo firewall-cmd --zone=nm-shared --add-port=5903-5907/tcp --add-port=5911/tcp`
+   (and persist with `--permanent` + reload).
+3. **The `-nopw` trust model narrows in a good way**: the hotspot subnet
+   contains only your devices — but anyone who guesses or gets the SSID
+   passphrase is on it, so pick a real passphrase for the hotspot.
+
 ## Operations
 
 ```bash
