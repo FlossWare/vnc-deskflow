@@ -21,11 +21,11 @@ export GDK_BACKEND=x11
 # GTK apps scale their fonts off the Xft.dpi resource, NOT off the X server's
 # -dpi. Set one value per device based on its panel (see README tuning table).
 # 288 ≈ comfortable on a ~500 PPI phone panel; 230 ≈ ~220 PPI tablet.
-case "$DISPLAY" in
+case "${DISPLAY%.*}" in
   *:3) XFT_DPI=288 ;;   # phone-class panel
   *:4) XFT_DPI=230 ;;   # tablet-class panel
-  *:8) XFT_DPI=120 ;;   # monitor+tablet canvas (compromise across panels)
-  *:9) XFT_DPI=160 ;;   # J7-pair canvas (2x 720p phone panels)
+  *:8) XFT_DPI=120 ;;   # monitor+tablet canvas (server -dpi 96; see CANVAS_TILES)
+  *:9) XFT_DPI=160 ;;   # J7-pair canvas (server -dpi 128; see CANVAS_TILES)
   *)   XFT_DPI=96  ;;
 esac
 echo "Xft.dpi: $XFT_DPI" | xrdb -merge 2>/dev/null
@@ -33,9 +33,13 @@ echo "Xft.dpi: $XFT_DPI" | xrdb -merge 2>/dev/null
 # Launch a deskflow client inside this display so the deskflow server on the
 # main desktop can hand the keyboard/mouse across into this VNC session.
 # Names must match the screens you configured in the deskflow server GUI.
-case "$DISPLAY" in
+# Excluding a display here is a CONTRACT, not an accident: canvas displays
+# (:8/:9) are viewer-driven, and a deskflow client there would put two
+# input injectors on one shared pointer (see CANVAS_TILES trade-offs).
+case "${DISPLAY%.*}" in
   *:3) CLIENT_NAME=phone ;;
   *:4) CLIENT_NAME=tablet ;;
+  *:8|*:9) CLIENT_NAME="" ;;
   *) CLIENT_NAME="" ;;
 esac
 if [ -n "$CLIENT_NAME" ]; then

@@ -67,6 +67,7 @@ network:
 
 ```bash
 # Wi-Fi hotspot (devices associate directly; dnsmasq hands out IP addresses)
+# replace wlp0s20f3 with YOUR Wi-Fi interface — find it with: ip link | grep wl
 nmcli device wifi hotspot ssid "<name>" password "<passphrase>" ifname wlp0s20f3
 ip addr show wlp0s20f3        # the laptop's new AP-side address
 ```
@@ -94,10 +95,15 @@ Watch for three renormalization effects:
 /opt/TurboVNC/bin/vncserver :9 -geometry 1440x1280 -dpi 128 \
     -securitytypes None -localhost -xstartup ~/.vnc/xstartup
 
-# tiles — one templated systemd unit handles all four regions:
+# tiles — one templated systemd unit (checked in at configs/vnc-clip@.service;
+# install to ~/.config/systemd/user/) handles all four regions:
 systemctl --user enable --now vnc-clip@mt-left vnc-clip@mt-right \
                              vnc-clip@j7-left vnc-clip@j7-right
 ```
+
+**Port reservation:** tile ports `5905`, `5906`, `5907` and `5911` are the
+`5900+N` ports of displays `:5`, `:6`, `:7` and `:11` — never start a classic
+VNC desktop on those display numbers or it will collide with a tile server.
 
 The template unit (`vnc-clip@<tile>.service`, staged with this change)
 maps instance names to regions:

@@ -15,7 +15,11 @@ start() { # display geometry dpi
   if "$VNC" -list 2>/dev/null | grep -q "^:$1\b"; then
     echo ":$1 already running — leaving it alone"
   else
-    rm -f "/tmp/.X$1-lock" "/tmp/.X11-unix/X$1"   # stale locks from a hard kill
+    # stale locks from a hard kill — only remove what WE own, and only if no
+    # live server holds the display (CEF C5: never blind-unlink)
+    for f in "/tmp/.X$1-lock" "/tmp/.X11-unix/X$1"; do
+      if [ -e "$f" ] && [ -O "$f" ]; then rm -f "$f"; fi
+    done
     "$VNC" ":$1" -geometry "$2" -dpi "$3" -securitytypes None -xstartup "$XSTARTUP"
   fi
 }
